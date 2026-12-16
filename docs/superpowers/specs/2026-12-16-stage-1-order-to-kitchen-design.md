@@ -1,6 +1,6 @@
 # Stage 1: an order from the till to the kitchen screen
 
-Status: waiting for approval. Date: 2026-12-16.
+Status: approved 2026-12-16; two rules marked "added in planning" await review. Date: 2026-12-16.
 
 ## Why
 
@@ -80,6 +80,8 @@ Money is always a whole number of minor units. An order line keeps the price it 
 - The server announces an order only after the database has saved it.
 - The kitchen screen reloads the open orders every time it connects, so orders sent while it was disconnected are not lost.
 - If sending fails, the till says so, keeps the basket and retries with the same id.
+- Added in planning: until a send is confirmed, the basket is locked, and the server refuses the same id with different items. Otherwise items added after a lost reply would silently never reach the kitchen.
+- Added in planning: the kitchen screen shows a warning while it is disconnected.
 
 ## Code and safety rules
 
