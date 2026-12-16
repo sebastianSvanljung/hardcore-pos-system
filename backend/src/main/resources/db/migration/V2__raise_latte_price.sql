@@ -1,0 +1,1 @@
+update menu_item set price_minor = 380 where id = 1;
