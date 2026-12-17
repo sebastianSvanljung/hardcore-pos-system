@@ -68,6 +68,10 @@ class CustomerOrder implements Persistable<UUID> {
 		notYetSaved = false;
 	}
 
+	void markReady() {
+		status = OrderStatus.READY;
+	}
+
 	@Override
 	public UUID getId() {
 		return id;
