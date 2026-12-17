@@ -14,7 +14,7 @@
 
 - Readable names, no single-letter names, no clever tricks. No `any` in TypeScript; use `unknown`.
 - Money is a whole number of minor units everywhere. Convert to decimals only for display.
-- Secrets come from `.env` (never committed). `.env.example` lists the names.
+- Secrets come from `.env` (never committed). The README names the settings.
 - PostgreSQL is published on host port 5433.
 - Java package: `com.hardcorepos`.
 - Spring Boot 4 uses new names (`spring-boot-starter-webmvc`, Jackson 3 under `tools.jackson`, `AutoConfigureMockMvc` under `org.springframework.boot.webmvc.test.autoconfigure`). Trust the compiler over memory.
@@ -42,7 +42,7 @@ One branch and one pull request per task, branched from the latest `main`.
 ### Task 1: Backend, database, menu and CI
 
 **Files:**
-- Create: `compose.yaml`, `.env.example`, `.github/workflows/ci.yml`
+- Create: `compose.yaml`, `.github/workflows/ci.yml`
 - Create: `backend/` (generated), `backend/src/main/resources/db/migration/V1__menu.sql`
 - Create: `backend/src/main/java/com/hardcorepos/menu/{MenuItem,MenuItemRepository,MenuController}.java`
 - Modify: `backend/src/main/resources/application.properties`, `backend/src/test/java/com/hardcorepos/TestcontainersConfiguration.java`
@@ -64,7 +64,7 @@ Keep the generated `.gitignore` and `.gitattributes`. Make `TestcontainersConfig
 
 - [ ] **Step 2: Add the database**
 
-`compose.yaml`: service `database`, image `postgres:18`, ports `5433:5432`, database and user `pos`, password `${POSTGRES_PASSWORD}`, volume at `/var/lib/postgresql`, healthcheck `pg_isready -U pos -d pos`. `.env.example` holds `POSTGRES_PASSWORD=` with no value.
+`compose.yaml`: service `database`, image `postgres:18`, ports `5433:5432`, database and user `pos`, password `${POSTGRES_PASSWORD}`, volume at `/var/lib/postgresql`, healthcheck `pg_isready -U pos -d pos`.
 
 `application.properties`: `spring.config.import=optional:file:../.env[.properties]`, datasource `jdbc:postgresql://localhost:5433/pos`, user `pos`, password `${POSTGRES_PASSWORD:}`, `spring.jpa.hibernate.ddl-auto=validate`, `spring.jpa.open-in-view=false`.
 
@@ -140,9 +140,9 @@ Same annotations as `MenuApiTest`; `@BeforeEach` calls `orderRepository.deleteAl
 
 - [ ] **Step 3: Implement**
 
-`V3__orders.sql`: `customer_order (id uuid primary key, ticket_label text not null, status text not null, created_at timestamptz not null)`; `order_line (id bigint generated always as identity primary key, order_id uuid not null references customer_order(id) on delete cascade, menu_item_id integer not null references menu_item(id), item_name text not null, unit_price_minor integer not null, quantity integer not null check (quantity between 1 and 99))`.
+`V3__orders.sql`: `customer_order (id uuid primary key, ticket_label text not null, status text not null, created_at timestamptz not null)`; `order_line (id bigint generated always as identity primary key, order_id uuid not null references customer_order(id) on delete cascade, menu_item_id integer not null references menu_item(id), item_name text not null, unit_price_minor integer not null, quantity integer not null check (quantity >= 1))`.
 
-Validation: id required, label matches `^[A-Z]-\d{1,6}$`, 1 to 50 lines, quantity 1 to 99.
+Validation: id required, label matches `^[A-Z]-\d{1,6}$`, 1 to 50 lines, quantity at least 1 and at most `orders.max-quantity-per-line` (default 99, checked in `OrderService`).
 
 Two traps to design around:
 - The id is assigned by the till, so a plain `save` would update an existing row. `CustomerOrder` implements `Persistable<UUID>` so a new object is always inserted.
@@ -241,7 +241,7 @@ proxy: {
 |---|---|
 | `shows lines and total` | Latte twice, Muffin once: `2 x Latte`, `Total 9.50` |
 | `cannot send an empty basket` | `Send order` disabled |
-| `stops at 99 of one item` | 100 clicks show `99 x Latte` |
+| `stops at the restaurant's limit` | with a limit of 3, four clicks show `3 x Latte`; the till reads the limit from `GET /api/settings` (`{"maxQuantityPerLine":99}`), added in this task |
 | `shows the server total after sending` | status reads `A-1 sent. Total 7.00`; basket empty |
 | `retries with the same id and label` | first send rejects with `Error`: alert says not sent; `Retry` calls `sendOrder` with an argument equal to the first |
 | `locks the basket while a send is unconfirmed` | menu buttons disabled after that failure |
@@ -335,6 +335,6 @@ Java and Node set up as above; write `.env` with `POSTGRES_PASSWORD=ci-${{ githu
 
 - [ ] **Step 5: Update the README**
 
-Copy `.env.example` to `.env` and set a password, then three commands: `docker compose up -d --wait`, `.\mvnw.cmd spring-boot:run` in `backend/`, `npm run dev` in `frontend/`. Say that stage 1 has no login and must not be put online.
+Create `.env` in the project root containing `POSTGRES_PASSWORD=` followed by a password you choose, then three commands: `docker compose up -d --wait`, `.\mvnw.cmd spring-boot:run` in `backend/`, `npm run dev` in `frontend/`. Say that stage 1 has no login and must not be put online.
 
 - [ ] **Step 6: Finish the task.** Commit message: `Add end-to-end test and run instructions`.
