@@ -1,0 +1,1 @@
+ALTER TABLE customer_order ADD COLUMN table_number integer check (table_number >= 1);
