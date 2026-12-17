@@ -76,7 +76,7 @@ Money is always a whole number of minor units. An order line keeps the price it 
 - The server takes prices from the menu, never from the till.
 - The till creates the order id. Sending the same id again returns the saved order instead of creating a second one.
 - The till creates the ticket label from its till code and a counter it keeps (`A-57`), so two tills cannot produce the same label once offline selling arrives.
-- An order needs at least one line. Quantity is 1 to 99. Unknown or inactive items are rejected.
+- An order needs at least one line. Quantity is at least 1 and at most the restaurant's limit, 99 unless it sets another. Unknown or inactive items are rejected.
 - The server announces an order only after the database has saved it.
 - The kitchen screen reloads the open orders every time it connects, so orders sent while it was disconnected are not lost.
 - If sending fails, the till says so, keeps the basket and retries with the same id.
@@ -86,7 +86,7 @@ Money is always a whole number of minor units. An order line keeps the price it 
 ## Code and safety rules
 
 - Readable names, no single-letter names, no clever tricks. No `any` in TypeScript.
-- Secrets come from `.env`, which is not committed. `.env.example` lists the names.
+- Secrets come from `.env`, which is not committed. The README names the settings it needs.
 - Work happens on a branch and reaches `main` by pull request. Ask before every commit, push and merge.
 
 ## Tests

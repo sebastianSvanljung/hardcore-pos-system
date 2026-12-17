@@ -1,7 +1,6 @@
-# Secrets: only the example file is committed
+# Secrets: never committed
 .env
 .env.*
-!.env.example
 
 # Java
 target/
