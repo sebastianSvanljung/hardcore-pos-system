@@ -5,6 +5,7 @@ import com.hardcorepos.menu.MenuItemRepository;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -46,6 +47,20 @@ class OrderService {
 			// Another send of this order may have been saved between our check and our insert
 			return findSaved(request).orElseThrow(() -> failure);
 		}
+	}
+
+	List<OrderResponse> findByStatus(OrderStatus status) {
+		return orderRepository.findByStatusOrderByCreatedAtAsc(status).stream().map(OrderResponse::from).toList();
+	}
+
+	OrderResponse markReady(UUID orderId) {
+		return transactionTemplate.execute(transaction -> {
+			CustomerOrder order = orderRepository.findById(orderId)
+					.orElseThrow(() -> new OrderNotFoundException(orderId));
+			// No save call: a loaded order's changes are written when the transaction ends
+			order.markReady();
+			return OrderResponse.from(order);
+		});
 	}
 
 	private Optional<CreateResult> findSaved(NewOrderRequest request) {
