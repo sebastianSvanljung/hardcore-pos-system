@@ -20,6 +20,11 @@
 - Spring Boot 4 uses new names (`spring-boot-starter-webmvc`, Jackson 3 under `tools.jackson`, `AutoConfigureMockMvc` under `org.springframework.boot.webmvc.test.autoconfigure`). Trust the compiler over memory.
 - Docker Desktop must be running for backend tests and end-to-end tests.
 
+## Changes agreed 2026-12-17
+
+- Table service. Task 3 starts by adding an optional `tableNumber` (`V4__add_table_number.sql`, `Integer`, 1 or higher) to the order, its response and the same-order comparison. The till (Task 4) has a table number field and fits a phone screen. Kitchen cards (Task 5) show the table.
+- One installation per restaurant. Staff login and menu editing follow Task 6, each with its own design.
+
 ## How each task ends
 
 One branch and one pull request per task, branched from the latest `main`.

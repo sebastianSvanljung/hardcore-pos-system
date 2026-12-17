@@ -3,6 +3,7 @@ package com.hardcorepos.order;
 import com.hardcorepos.menu.MenuItem;
 import com.hardcorepos.menu.MenuItemRepository;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -59,7 +60,7 @@ class OrderService {
 	private OrderResponse insert(NewOrderRequest request) {
 		return transactionTemplate.execute(transaction -> {
 			List<OrderLine> lines = request.lines().stream().map(this::priceLine).toList();
-			CustomerOrder order = new CustomerOrder(request.id(), request.ticketLabel(), lines);
+			CustomerOrder order = new CustomerOrder(request.id(), request.ticketLabel(), request.tableNumber(), lines);
 			return OrderResponse.from(orderRepository.saveAndFlush(order));
 		});
 	}
@@ -69,7 +70,10 @@ class OrderService {
 				.stream()
 				.map(line -> new NewOrderLine(line.getMenuItemId(), line.getQuantity()))
 				.toList();
-		return saved.getTicketLabel().equals(request.ticketLabel()) && savedLines.equals(request.lines());
+		return saved.getTicketLabel().equals(request.ticketLabel())
+				// Objects.equals also works when both table numbers are empty
+				&& Objects.equals(saved.getTableNumber(), request.tableNumber())
+				&& savedLines.equals(request.lines());
 	}
 
 	private OrderLine priceLine(NewOrderLine requested) {

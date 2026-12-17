@@ -32,7 +32,7 @@ Because there is no login, stage 1 runs on the developer's computer only and mus
 
 ## Assumptions to correct
 
-- Counter-service café: orders have a ticket number, not a table.
+- Table service (agreed 2026-12-17): waiting staff take orders. An order has a table number; a counter sale has none.
 - One currency. The interface is in English.
 - The menu is a small fixed list loaded by a database migration.
 
@@ -56,7 +56,7 @@ Because there is no login, stage 1 runs on the developer's computer only and mus
 | Table | Holds |
 |---|---|
 | `menu_item` | name, price in minor units (cents), active flag |
-| `customer_order` | id (UUID), ticket label, status `NEW` or `READY`, time created |
+| `customer_order` | id (UUID), ticket label, optional table number, status `NEW` or `READY`, time created |
 | `order_line` | order, menu item, item name and unit price as sold, quantity |
 
 Money is always a whole number of minor units. An order line keeps the price it was sold at, so a later menu change does not rewrite history.
@@ -76,6 +76,7 @@ Money is always a whole number of minor units. An order line keeps the price it 
 - The server takes prices from the menu, never from the till.
 - The till creates the order id. Sending the same id again returns the saved order instead of creating a second one.
 - The till creates the ticket label from its till code and a counter it keeps (`A-57`), so two tills cannot produce the same label once offline selling arrives.
+- A table number is 1 or higher. The same id with a different table is refused.
 - An order needs at least one line. Quantity is at least 1 and at most the restaurant's limit, 99 unless it sets another. Unknown or inactive items are rejected.
 - The server announces an order only after the database has saved it.
 - The kitchen screen reloads the open orders every time it connects, so orders sent while it was disconnected are not lost.

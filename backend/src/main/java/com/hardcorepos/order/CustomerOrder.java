@@ -27,6 +27,8 @@ class CustomerOrder implements Persistable<UUID> {
 
 	private String ticketLabel;
 
+	private Integer tableNumber;
+
 	@Enumerated(EnumType.STRING)
 	private OrderStatus status;
 
@@ -41,9 +43,10 @@ class CustomerOrder implements Persistable<UUID> {
 	protected CustomerOrder() {
 	}
 
-	CustomerOrder(UUID id, String ticketLabel, List<OrderLine> lines) {
+	CustomerOrder(UUID id, String ticketLabel, Integer tableNumber, List<OrderLine> lines) {
 		this.id = id;
 		this.ticketLabel = ticketLabel;
+		this.tableNumber = tableNumber;
 		this.status = OrderStatus.NEW;
 		this.createdAt = Instant.now();
 		this.lines.addAll(lines);
@@ -72,6 +75,10 @@ class CustomerOrder implements Persistable<UUID> {
 
 	String getTicketLabel() {
 		return ticketLabel;
+	}
+
+	Integer getTableNumber() {
+		return tableNumber;
 	}
 
 	OrderStatus getStatus() {

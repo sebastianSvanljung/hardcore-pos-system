@@ -170,6 +170,36 @@ class CreateOrderTest {
 		assertThat(orderRepository.count()).isZero();
 	}
 
+	@Test
+	void savesTheTableNumber() throws Exception {
+		sendToTable(UUID.randomUUID(), "5")
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.tableNumber").value(5));
+	}
+
+	@Test
+	void refusesTableNumberZero() throws Exception {
+		sendToTable(UUID.randomUUID(), "0").andExpect(status().isBadRequest());
+
+		assertThat(orderRepository.count()).isZero();
+	}
+
+	// Otherwise a waiter who fixes a wrong table is told "saved", and the food goes to the old table
+	@Test
+	void refusesSameIdForADifferentTable() throws Exception {
+		UUID orderId = UUID.randomUUID();
+		sendToTable(orderId, "5").andExpect(status().isCreated());
+
+		sendToTable(orderId, "6").andExpect(status().isConflict());
+	}
+
+	private ResultActions sendToTable(UUID orderId, String tableNumber) throws Exception {
+		String order = """
+				{"id": "%s", "ticketLabel": "A-57", "tableNumber": %s, "lines": %s}
+				""".formatted(orderId, tableNumber, ONE_TEA);
+		return mockMvc.perform(post("/api/orders").contentType(MediaType.APPLICATION_JSON).content(order));
+	}
+
 	private ResultActions send(UUID orderId, String ticketLabel, String lines) throws Exception {
 		String order = """
 				{"id": "%s", "ticketLabel": "%s", "lines": %s}
