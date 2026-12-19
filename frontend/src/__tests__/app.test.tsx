@@ -46,6 +46,6 @@ test('adds tapped items to the basket and totals them', async() => {
     fireEvent.click(latteButton)
     fireEvent.click(latteButton)
 
-    expect(screen.getByText(' 2 x Latte' )).toBeInTheDocument()
+    expect(screen.getByText('2 x Latte')).toBeInTheDocument()
     expect(screen.getByText('Total: $7.60')).toBeInTheDocument()
 })
