@@ -1,5 +1,5 @@
 export default {
-    testEnviornment: 'jsdom',
+    testEnvironment: 'jsdom',
     transform: {
         '^.+\\.(ts|tsx)$': [
             '@swc/jest',

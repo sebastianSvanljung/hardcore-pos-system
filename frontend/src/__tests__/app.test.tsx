@@ -1,6 +1,7 @@
 import { expect, jest, test } from "@jest/globals";
 import "@testing-library/jest-dom/jest-globals";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
+
 
 import App from "../App";
 
@@ -29,4 +30,22 @@ test('says so when the menu cannot be loaded', async() => {
     render(<App />)
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Failed to load menu items')
+})
+
+
+test('adds tapped items to the basket and totals them', async() => {
+    serverAnswers({
+        ok: true,
+        json: async () => [{ id: 1, name: 'Latte', priceMinor: 380 }],
+
+    })
+
+    render (<App />)
+
+    const latteButton = await screen.findByRole('button', { name:  /Latte/ })
+    fireEvent.click(latteButton)
+    fireEvent.click(latteButton)
+
+    expect(screen.getByText(' 2 x Latte' )).toBeInTheDocument()
+    expect(screen.getByText('Total: $7.60')).toBeInTheDocument()
 })
