@@ -6,9 +6,19 @@ type MenuItem = {
   priceMinor: number;
 };
 
+type BasketLine = {
+  menuItem: MenuItem;
+  quantity: number;
+};
+
+function formatPrice(priceMinor: number) {
+  return `$${(priceMinor / 100).toFixed(2)}`;
+}
+
 function App() {
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   const [errorMessage, setErrorMessage] = useState("");
+  const [basket, setBasket] = useState<BasketLine[]>([]);
 
   useEffect(() => {
     async function loadMenu() {
@@ -26,6 +36,24 @@ function App() {
 
     loadMenu();
   }, []);
+
+  function addToBasket(menuItem: MenuItem) {
+    setBasket((currentBasket) => {
+      const alreadyThere = currentBasket.some((line) => line.menuItem.id === menuItem.id);
+      if (!alreadyThere) {
+        return [...currentBasket, { menuItem, quantity: 1 }];
+      }
+      return currentBasket.map((line) =>
+        line.menuItem.id === menuItem.id ? { ...line, quantity: line.quantity + 1 } : line,
+      );
+    });
+  }
+
+  const totalMinor = basket.reduce(
+    (sum, line) => sum + line.menuItem.priceMinor * line.quantity,
+    0,
+  );
+
   return (
     <main>
       <h1>Menu</h1>
@@ -33,13 +61,24 @@ function App() {
       <ul>
         {menuItems.map((menuItem) => (
           <li key={menuItem.id}>
-            {menuItem.name} - ${(menuItem.priceMinor / 100).toFixed(2)}
+            <button type="button" onClick={() => addToBasket(menuItem)}>
+              {menuItem.name} - {formatPrice(menuItem.priceMinor)}
+            </button>
           </li>
         ))}
       </ul>
+
+      <h2>Basket</h2>
+      <ul>
+        {basket.map((line) => (
+          <li key={line.menuItem.id}>
+            {line.quantity} x {line.menuItem.name}
+          </li>
+        ))}
+      </ul>
+      <p>Total: {formatPrice(totalMinor)}</p>
     </main>
   );
 }
 
-
-export default App
+export default App;
