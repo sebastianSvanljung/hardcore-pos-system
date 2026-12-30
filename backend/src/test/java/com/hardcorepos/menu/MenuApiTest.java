@@ -12,6 +12,8 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
+import org.junit.jupiter.api.BeforeEach;
+import com.hardcorepos.SampleMenu;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -23,6 +25,11 @@ class MenuApiTest {
 
 	@Autowired
 	private JdbcTemplate jdbcTemplate;
+
+	@BeforeEach
+	void startWithSampleMenu() {
+		SampleMenu.reset(jdbcTemplate);
+	}
 
 	@Test
 	void listsActiveMenuItems() throws Exception {
@@ -46,5 +53,7 @@ class MenuApiTest {
 			jdbcTemplate.update("update menu_item set active = true where id = 3");
 		}
 	}
+
+
 
 }

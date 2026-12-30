@@ -3,13 +3,16 @@ package com.hardcorepos.order;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.hardcorepos.SampleMenu;
 import com.hardcorepos.TestcontainersConfiguration;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 
 // A restaurant that does catering and has raised its limit
@@ -20,6 +23,14 @@ class RaisedQuantityLimitTest {
 
 	@Autowired
 	private MockMvc mockMvc;
+
+	@Autowired
+	private JdbcTemplate jdbcTemplate;
+
+	@BeforeEach
+	void startWithSampleMenu() {
+		SampleMenu.reset(jdbcTemplate);
+	}
 
 	@Test
 	void acceptsMoreThanNinetyNineWhenTheRestaurantAllowsIt() throws Exception {

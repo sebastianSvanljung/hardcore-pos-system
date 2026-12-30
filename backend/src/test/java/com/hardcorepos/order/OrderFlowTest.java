@@ -6,6 +6,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.hardcorepos.SampleMenu;
 import com.hardcorepos.TestcontainersConfiguration;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -35,6 +36,7 @@ class OrderFlowTest {
 
 	@BeforeEach
 	void deleteAllOrders() {
+		SampleMenu.reset(jdbcTemplate);
 		orderRepository.deleteAll();
 	}
 
