@@ -39,15 +39,32 @@ function App() {
 
   function addToBasket(menuItem: MenuItem) {
     setBasket((currentBasket) => {
-      const alreadyThere = currentBasket.some((line) => line.menuItem.id === menuItem.id);
+      const alreadyThere = currentBasket.some(
+        (line) => line.menuItem.id === menuItem.id,
+      );
       if (!alreadyThere) {
         return [...currentBasket, { menuItem, quantity: 1 }];
       }
       return currentBasket.map((line) =>
-        line.menuItem.id === menuItem.id ? { ...line, quantity: line.quantity + 1 } : line,
+        line.menuItem.id === menuItem.id
+          ? { ...line, quantity: line.quantity + 1 }
+          : line,
       );
     });
   }
+
+function removeFromBasket(menuItemId: number) {
+    setBasket((currentBasket) => {
+      const withOneRemoved = currentBasket.map((line) =>
+        line.menuItem.id === menuItemId
+          ? { ...line, quantity: line.quantity - 1 }
+          : line,
+        );
+          return withOneRemoved.filter((line) => line.quantity > 0);
+    });
+}
+
+
 
   const totalMinor = basket.reduce(
     (sum, line) => sum + line.menuItem.priceMinor * line.quantity,
@@ -73,6 +90,11 @@ function App() {
         {basket.map((line) => (
           <li key={line.menuItem.id}>
             {line.quantity} x {line.menuItem.name}
+            <button
+              type="button"
+              aria-label={`Remove one ${line.menuItem.name}`}
+              onClick={() => removeFromBasket(line.menuItem.id)}>
+            </button>
           </li>
         ))}
       </ul>
