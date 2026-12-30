@@ -1,7 +1,12 @@
 package com.hardcorepos.menu;
 
+import jakarta.validation.Valid;
 import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -25,6 +30,17 @@ class MenuController {
 				.stream()
 				.map(item -> new MenuItemResponse(item.getId(), item.getName(), item.getPriceMinor()))
 				.toList();
+	}
+
+	@PostMapping
+	ResponseEntity<MenuItemResponse> addMenuItem(@Valid @RequestBody NewMenuItemRequest request) {
+		MenuItem saved = menuItemRepository.save(new MenuItem(request.name(), request.priceMinor()));
+		MenuItemResponse body = new MenuItemResponse(saved.getId(), saved.getName(), saved.getPriceMinor());
+		return ResponseEntity.status(HttpStatus.CREATED).body(body);
+
+
+
+
 	}
 
 }

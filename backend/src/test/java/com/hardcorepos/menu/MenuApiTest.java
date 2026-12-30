@@ -14,6 +14,9 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.junit.jupiter.api.BeforeEach;
 import com.hardcorepos.SampleMenu;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import org.springframework.http.MediaType;
+
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -52,6 +55,44 @@ class MenuApiTest {
 		finally {
 			jdbcTemplate.update("update menu_item set active = true where id = 3");
 		}
+	}
+
+	@Test
+	void addsAMenuItem() throws Exception {
+		mockMvc.perform(post("/api/menu-items")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{"name": "Scone", "priceMinor": 295}
+						"""))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.id").value(5))
+				.andExpect(jsonPath("$.name").value("Scone"))
+				.andExpect(jsonPath("$.priceMinor").value(295));
+
+		mockMvc.perform(get("/api/menu-items"))
+				.andExpect(jsonPath("$.length()").value(5));
+	}
+
+
+	@Test
+	void refuseAnItemWithoutAName() throws Exception {
+		mockMvc.perform(post("/api/menu-items")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{"name": "  ", "priceMinor": 295}
+						"""))
+				.andExpect(status().isBadRequest());
+	}
+
+
+	@Test
+	void refusesANegativePrice() throws Exception {
+		mockMvc.perform(post("/api/menu-items")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{"name": "Scone", "priceMinor": -1}
+						"""))
+				.andExpect(status().isBadRequest());
 	}
 
 
